@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fragrance of the Day</title>
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --card:#111825;
+      --card2:#0f1622;
+      --text:#e8eef6;
+      --muted:#a9b4c2;
+      --accent:#66e3c4;
+      --accent2:#7aa7ff;
+      --danger:#ff6b6b;
+      --border:rgba(255,255,255,.10);
+      --shadow: 0 16px 40px rgba(0,0,0,.40);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 20% -10%, rgba(102,227,196,.25), transparent 60%),
+                  radial-gradient(1000px 700px at 95% 10%, rgba(122,167,255,.22), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      padding:18px;
+    }
+    .app{
+      width:min(980px, 100%);
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:14px;
+    }
+    @media (max-width: 860px){
+      .app{grid-template-columns: 1fr; }
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+      border:1px solid var(--border);
+      border-radius:16px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:14px 16px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .title{
+      font-size:18px;
+      font-weight:700;
+      letter-spacing:.2px;
+      margin:0;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .pill{
+      font-size:12px;
+      color:var(--bg);
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius:999px;
+      padding:4px 10px;
+      font-weight:700;
+      white-space:nowrap;
+    }
+    .sub{
+      margin:4px 0 0 0;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.35;
+    }
+    .bd{ padding:14px 16px; }
+    .row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    input[type="text"]{
+      width: min(520px, 100%);
+      background: rgba(0,0,0,.25);
+      border:1px solid var(--border);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      outline:none;
+    }
+    input[type="text"]::placeholder{ color:rgba(232,238,246,.45); }
+    button{
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      color: #071016;
+      font-weight:800;
+      border:none;
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+    }
+    button.secondary{
+      background: rgba(255,255,255,.08);
+      color: var(--text);
+      border:1px solid var(--border);
+      font-weight:700;
+    }
+    button.danger{
+      background: rgba(255,107,107,.12);
+      color: var(--danger);
+      border:1px solid rgba(255,107,107,.35);
+      font-weight:800;
+    }
+    .msg{
+      margin-top:10px;
+      font-size:13px;
+      color:var(--muted);
+      min-height: 18px;
+    }
+    .msg.ok{ color: var(--accent); }
+    .msg.bad{ color: var(--danger); }
+    .divider{
+      height:1px;
+      background: var(--border);
+      margin: 14px 0;
+    }
+
+    .list{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      max-height: 56vh;
+      overflow:auto;
+      padding-right:4px;
+    }
+    .item{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      background: rgba(0,0,0,.22);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:10px 12px;
+    }
+    .left{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      min-width: 0;
+      flex: 1;
+    }
+    .name{
+      font-weight:700;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .meta{
+      font-size:12px;
+      color:var(--muted);
+    }
+    .trash{
+      cursor:pointer;
+      user-select:none;
+      border-radius:10px;
+      padding:6px 8px;
+      border:1px solid transparent;
+      color:rgba(232,238,246,.75);
+    }
+    .trash:hover{
+      border-color: rgba(255,255,255,.16);
+      background: rgba(0,0,0,.18);
+    }
+    .todayBox{
+      display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+      background: rgba(102,227,196,.10);
+      border:1px solid rgba(102,227,196,.25);
+      padding:10px 12px;
+      border-radius:14px;
+    }
+    .todayLabel{
+      font-size:12px;
+      color:rgba(232,238,246,.8);
+    }
+    .todayValue{
+      font-weight:900;
+      letter-spacing:.2px;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:13px;
+      overflow:hidden;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.18);
+    }
+    th, td{
+      padding:10px 10px;
+      border-bottom:1px solid var(--border);
+      vertical-align:top;
+    }
+    th{ text-align:left; color:rgba(232,238,246,.85); font-weight:800; }
+    tr:last-child td{ border-bottom:none; }
+    .small{
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.35;
+    }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      background: rgba(255,255,255,.08);
+      border:1px solid var(--border);
+      padding:2px 6px;
+      border-radius:8px;
+      font-size:12px;
+    }
+    .footerNote{
+      margin-top:10px;
+      color:rgba(232,238,246,.55);
+      font-size:12px;
+      line-height:1.35;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Left: pick + add -->
+    <section class="card">
+      <div class="hd">
+        <div>
+          <h1 class="title">Fragrance of the Day <span class="pill" id="todayPill"></span></h1>
+          <p class="sub">Checking a box records today’s pick instantly. Add a fragrance once, then it stays as a reusable checkbox.</p>
+        </div>
+      </div>
+
+      <div class="bd">
+        <div class="todayBox" id="todayBox" style="display:none">
+          <div class="todayLabel">Today’s recorded fragrance:</div>
+          <div class="todayValue" id="todayValue"></div>
+          <button class="secondary" id="clearTodayBtn" title="Remove today’s entry">Clear today</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row">
+          <input id="newFrag" type="text" placeholder="Add a new fragrance (e.g., 'Dior Sauvage')" autocomplete="off" />
+          <button id="addBtn">Add</button>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <input id="search" type="text" placeholder="Search your list…" autocomplete="off" />
+          <button class="secondary" id="sortBtn" title="Toggle sort order">Sort: A→Z</button>
+        </div>
+        <div class="msg" id="msg"></div>
+
+        <div class="divider"></div>
+
+        <div class="list" id="list"></div>
+
+        <div class="footerNote">
+          Tip: On iPhone/Android, open this file in your browser and use <span class="kbd">Share → Add to Home Screen</span> (wording varies) for a one-tap “app” feel.
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: history + export -->
+    <aside class="card">
+      <div class="hd">
+        <div>
+          <h2 class="title" style="font-size:16px;">History</h2>
+          <p class="sub">Automatically logs one fragrance per day. Checking a different box overwrites today.</p>
+        </div>
+        <div class="row" style="justify-content:flex-end;">
+          <button class="secondary" id="csvBtn" title="Download history as CSV">Export CSV</button>
+        </div>
+      </div>
+
+      <div class="bd">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <div class="small" id="historyMeta"></div>
+          <button class="danger" id="wipeBtn" title="Erase all data on this device">Wipe all</button>
+        </div>
+
+        <div style="overflow:auto; max-height: 56vh;">
+          <table>
+            <thead>
+              <tr><th style="width:34%;">Date</th><th>Fragrance</th></tr>
+            </thead>
+            <tbody id="history"></tbody>
+          </table>
+        </div>
+
+        <div class="footerNote">
+          Everything is stored <b>locally on this device</b> (via your browser’s storage). If you clear browser data, it’ll reset.
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    // --- Storage keys ---
+    const KEY_FRAGS = "fod_fragrances_v1";
+    const KEY_RECORDS = "fod_records_v1";
+    const KEY_SORT = "fod_sort_v1"; // "az" | "za"
+
+    // --- Helpers ---
+    const $ = (sel) => document.querySelector(sel);
+
+    function todayKey(){
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth()+1).padStart(2,'0');
+      const day = String(d.getDate()).padStart(2,'0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function prettyDate(iso){
+      // iso: YYYY-MM-DD
+      const [y,m,d] = iso.split("-").map(Number);
+      const dt = new Date(y, m-1, d);
+      return dt.toLocaleDateString(undefined, { weekday:"short", year:"numeric", month:"short", day:"numeric" });
+    }
+
+    function normalizeName(s){
+      return s.trim().replace(/\\s+/g," ").toLowerCase();
+    }
+
+    function loadJSON(key, fallback){
+      try{
+        const raw = localStorage.getItem(key);
+        if(!raw) return fallback;
+        return JSON.parse(raw);
+      }catch(e){
+        return fallback;
+      }
+    }
+    function saveJSON(key, value){
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function loadFragrances(){
+      const frags = loadJSON(KEY_FRAGS, []);
+      // Ensure unique & string
+      return [...new Set(frags.filter(x => typeof x === "string").map(x => x.trim()).filter(Boolean))];
+    }
+    function saveFragrances(frags){
+      saveJSON(KEY_FRAGS, frags);
+    }
+
+    function loadRecords(){
+      const recs = loadJSON(KEY_RECORDS, []);
+      // Expect array of {date, fragrance}
+      const cleaned = recs
+        .filter(r => r && typeof r.date === "string" && typeof r.fragrance === "string")
+        .map(r => ({ date: r.date, fragrance: r.fragrance }));
+      // Deduplicate by date (keep last)
+      const byDate = new Map();
+      for(const r of cleaned) byDate.set(r.date, r.fragrance);
+      return [...byDate.entries()].map(([date, fragrance]) => ({date, fragrance}));
+    }
+    function saveRecords(recs){
+      saveJSON(KEY_RECORDS, recs);
+    }
+
+    function sortMode(){
+      return localStorage.getItem(KEY_SORT) || "az";
+    }
+    function setSortMode(mode){
+      localStorage.setItem(KEY_SORT, mode);
+    }
+
+    function setMsg(text, type=""){
+      const el = $("#msg");
+      el.textContent = text || "";
+      el.className = "msg" + (type ? " " + type : "");
+    }
+
+    function getTodayRecord(){
+      const t = todayKey();
+      const recs = loadRecords();
+      const match = recs.find(r => r.date === t);
+      return match ? match.fragrance : null;
+    }
+
+    function setTodayRecord(fragrance){
+      const t = todayKey();
+      let recs = loadRecords();
+      const idx = recs.findIndex(r => r.date === t);
+      if(idx >= 0) recs[idx].fragrance = fragrance;
+      else recs.push({ date: t, fragrance });
+      // sort records by date desc for display
+      recs.sort((a,b) => (a.date < b.date ? 1 : -1));
+      saveRecords(recs);
+    }
+
+    function clearTodayRecord(){
+      const t = todayKey();
+      let recs = loadRecords().filter(r => r.date !== t);
+      // keep sorted desc
+      recs.sort((a,b) => (a.date < b.date ? 1 : -1));
+      saveRecords(recs);
+    }
+
+    // --- Rendering ---
+    function render(){
+      // top pill
+      $("#todayPill").textContent = prettyDate(todayKey());
+
+      renderTodayBox();
+      renderList();
+      renderHistory();
+    }
+
+    function renderTodayBox(){
+      const val = getTodayRecord();
+      const box = $("#todayBox");
+      const out = $("#todayValue");
+      if(val){
+        box.style.display = "flex";
+        out.textContent = val;
+      }else{
+        box.style.display = "none";
+        out.textContent = "";
+      }
+    }
+
+    function renderList(){
+      const q = normalizeName($("#search").value || "");
+      const list = $("#list");
+      list.innerHTML = "";
+
+      const today = getTodayRecord();
+      let frags = loadFragrances();
+
+      // apply sort
+      const mode = sortMode();
+      frags.sort((a,b) => a.localeCompare(b, undefined, { sensitivity:"base" }));
+      if(mode === "za") frags.reverse();
+
+      // filter
+      if(q){
+        frags = frags.filter(f => normalizeName(f).includes(q));
+      }
+
+      if(frags.length === 0){
+        const empty = document.createElement("div");
+        empty.className = "small";
+        empty.textContent = q ? "No matches. Try a different search." : "No fragrances yet — add your first one above.";
+        list.appendChild(empty);
+        return;
+      }
+
+      for(const frag of frags){
+        const row = document.createElement("div");
+        row.className = "item";
+
+        const left = document.createElement("div");
+        left.className = "left";
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = (today && normalizeName(today) === normalizeName(frag));
+        cb.addEventListener("change", () => {
+          if(cb.checked){
+            setTodayRecord(frag);
+            setMsg(`Recorded: ${frag} ✓`, "ok");
+          }else{
+            // unchecking today's selected clears today
+            if(getTodayRecord() && normalizeName(getTodayRecord()) === normalizeName(frag)){
+              clearTodayRecord();
+              setMsg("Cleared today’s entry.", "ok");
+            }
+          }
+          render(); // ensures only one is checked
+        });
+
+        const name = document.createElement("div");
+        name.className = "name";
+        name.textContent = frag;
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = cb.checked ? "selected today" : "tap to select";
+
+        const txtWrap = document.createElement("div");
+        txtWrap.style.minWidth = "0";
+        txtWrap.appendChild(name);
+        txtWrap.appendChild(meta);
+
+        left.appendChild(cb);
+        left.appendChild(txtWrap);
+
+        const trash = document.createElement("span");
+        trash.className = "trash";
+        trash.title = "Remove from list";
+        trash.textContent = "🗑️";
+        trash.addEventListener("click", () => {
+          const fragsAll = loadFragrances();
+          const kept = fragsAll.filter(f => normalizeName(f) !== normalizeName(frag));
+          saveFragrances(kept);
+          // if deleting today's record, clear it
+          const t = getTodayRecord();
+          if(t && normalizeName(t) === normalizeName(frag)){
+            clearTodayRecord();
+          }
+          setMsg(`Removed: ${frag}`, "ok");
+          render();
+        });
+
+        row.appendChild(left);
+        row.appendChild(trash);
+        list.appendChild(row);
+      }
+    }
+
+    function renderHistory(){
+      const tbody = $("#history");
+      const meta = $("#historyMeta");
+      tbody.innerHTML = "";
+
+      let recs = loadRecords();
+      // sort date desc
+      recs.sort((a,b) => (a.date < b.date ? 1 : -1));
+
+      meta.textContent = recs.length ? `${recs.length} day${recs.length===1?"":"s"} recorded` : "No history yet";
+
+      const maxRows = 60; // keep it snappy
+      const shown = recs.slice(0, maxRows);
+
+      for(const r of shown){
+        const tr = document.createElement("tr");
+        const tdD = document.createElement("td");
+        tdD.textContent = prettyDate(r.date);
+        const tdF = document.createElement("td");
+        tdF.textContent = r.fragrance;
+        tr.appendChild(tdD);
+        tr.appendChild(tdF);
+        tbody.appendChild(tr);
+      }
+
+      if(recs.length > maxRows){
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 2;
+        td.className = "small";
+        td.textContent = `Showing newest ${maxRows}. Export CSV for the full history.`;
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      }
+    }
+
+    // --- Actions ---
+    function addFragrance(){
+      const input = $("#newFrag");
+      const raw = input.value || "";
+      const name = raw.trim().replace(/\\s+/g," ");
+      if(!name){
+        setMsg("Type a fragrance name first.", "bad");
+        input.focus();
+        return;
+      }
+
+      const frags = loadFragrances();
+      const exists = frags.some(f => normalizeName(f) === normalizeName(name));
+      if(exists){
+        setMsg("That fragrance is already in your list.", "bad");
+        input.select();
+        return;
+      }
+
+      frags.push(name);
+      saveFragrances(frags);
+      input.value = "";
+      setMsg(`Added: ${name}`, "ok");
+      renderList();
+    }
+
+    function exportCSV(){
+      const recs = loadRecords().sort((a,b) => (a.date < b.date ? 1 : -1));
+      const rows = [["date","fragrance"], ...recs.map(r => [r.date, r.fragrance])];
+
+      const escape = (v) => {
+        const s = String(v ?? "");
+        if(/[",\\n]/.test(s)) return `"${s.replace(/"/g,'""')}"`;
+        return s;
+      };
+      const csv = rows.map(r => r.map(escape).join(",")).join("\\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `fragrance_of_the_day_${todayKey()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      setMsg("Exported CSV ✓", "ok");
+    }
+
+    function wipeAll(){
+      if(!confirm("Wipe ALL fragrances + history on this device? This can’t be undone.")) return;
+      localStorage.removeItem(KEY_FRAGS);
+      localStorage.removeItem(KEY_RECORDS);
+      setMsg("All data wiped on this device.", "ok");
+      render();
+    }
+
+    function toggleSort(){
+      const mode = sortMode();
+      const next = mode === "az" ? "za" : "az";
+      setSortMode(next);
+      $("#sortBtn").textContent = `Sort: ${next === "az" ? "A→Z" : "Z→A"}`;
+      renderList();
+    }
+
+    // --- Init ---
+    function init(){
+      $("#sortBtn").textContent = `Sort: ${sortMode() === "az" ? "A→Z" : "Z→A"}`;
+
+      $("#sortBtn").addEventListener("click", toggleSort);
+      $("#addBtn").addEventListener("click", addFragrance);
+      $("#newFrag").addEventListener("keydown", (e) => {
+        if(e.key === "Enter") addFragrance();
+      });
+
+      $("#search").addEventListener("input", () => renderList());
+
+      $("#csvBtn").addEventListener("click", exportCSV);
+      $("#wipeBtn").addEventListener("click", wipeAll);
+
+      $("#clearTodayBtn").addEventListener("click", () => {
+        clearTodayRecord();
+        setMsg("Cleared today’s entry.", "ok");
+        render();
+      });
+
+      render();
+    }
+
+    init();
+  </script>
+</body>
+</html>
